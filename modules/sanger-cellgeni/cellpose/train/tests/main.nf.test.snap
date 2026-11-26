@@ -1,0 +1,109 @@
+{
+    "fine-tune trained model - directory - no test set - checkpoints": {
+        "content": [
+            "finetuned",
+            [
+                "finetuned_epoch_0001"
+            ],
+            {
+                "versions_cellpose": [
+                    [
+                        "CELLPOSE_TRAIN",
+                        "cellpose",
+                        "4.1.1"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-11-25T20:56:13.760973545",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "cpsam - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "1": [
+                    
+                ],
+                "2": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "3": [
+                    [
+                        "CELLPOSE_TRAIN",
+                        "cellpose",
+                        "4.1.1"
+                    ]
+                ],
+                "checkpoints": [
+                    
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "model": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "test:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_cellpose": [
+                    [
+                        "CELLPOSE_TRAIN",
+                        "cellpose",
+                        "4.1.1"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-11-25T20:53:12.890064621",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "cpsam - files - with test set": {
+        "content": [
+            "test",
+            [
+                
+            ],
+            {
+                "versions_cellpose": [
+                    [
+                        "CELLPOSE_TRAIN",
+                        "cellpose",
+                        "4.1.1"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-11-25T20:51:19.68316554",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

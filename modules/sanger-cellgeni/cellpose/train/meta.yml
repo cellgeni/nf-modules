@@ -1,0 +1,124 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: "cellpose_train"
+description: Fine-tune a Cellpose segmentation model (by default the built-in Cellpose-SAM `cpsam` model) on annotated images, i.e. images paired with their label masks.
+keywords:
+  - cellpose
+  - cpsam
+  - segmentation
+  - training
+  - fine-tuning
+  - deep learning
+  - imaging
+tools:
+  - "cellpose":
+      description: "A generalist algorithm for cell and nucleus segmentation"
+      homepage: "https://www.cellpose.org/"
+      documentation: "https://cellpose.readthedocs.io/en/latest/train.html"
+      tool_dev_url: "https://github.com/MouseLand/cellpose"
+      doi: "10.1038/s41592-020-01018-x"
+      licence:
+        - "BSD-3-Clause"
+      identifier: "biotools:cellpose"
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - train_data:
+        type: file
+        description: |
+          Annotated training images: each image (`<name>.tif`, or png/jpg/...) with its
+          label image (`<name>_masks.tif`, background 0 and cells 1..N), or with the GUI
+          annotation file `<name>_seg.npy` when `--mask_filter _seg.npy` is in `ext.args`.
+          Given as files and/or directories holding such pairs (one level deep).
+          Precomputed `<name>_flows.tif` files are used if present.
+        pattern: "*.{tif,tiff,png,jpg,jpeg,npy}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3591" # TIFF
+    - test_data:
+        type: file
+        description: |
+          Optional annotated test images in the same layout as `train_data`, used to report
+          the test loss during training. Pass `[]` to train without a test set.
+        pattern: "*.{tif,tiff,png,jpg,jpeg,npy}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3591" # TIFF
+    - pretrained_model:
+        type: file
+        description: |
+          Optional Cellpose (v4) model file to fine-tune, e.g. a model trained earlier by
+          this module. Pass `[]` to fine-tune the built-in `cpsam` model.
+        pattern: "*"
+        ontologies: []
+
+output:
+  model:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "${prefix}":
+          type: file
+          description: |
+            The trained Cellpose model weights, usable as `pretrained_model` for
+            Cellpose inference or further training.
+          pattern: "*"
+          ontologies: []
+  checkpoints:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "${prefix}_epoch_*":
+          type: file
+          description: |
+            Intermediate model weights, written every `--save_every` epochs when
+            `--save_every N --save_each` is in `ext.args`.
+          pattern: "*_epoch_*"
+          ontologies: []
+  log:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "${prefix}.log":
+          type: file
+          description: |
+            Cellpose training log, including the number of training/test images used and
+            the train/test losses during training.
+          pattern: "*.log"
+          ontologies:
+            - edam: "http://edamontology.org/format_2330" # Textual format
+  versions_cellpose:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "cellpose":
+          type: string
+          description: The name of the tool
+      - "python -c \"from importlib.metadata import version; print(version('cellpose'))\"":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "cellpose":
+          type: string
+          description: The name of the tool
+      - "python -c \"from importlib.metadata import version; print(version('cellpose'))\"":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+authors:
+  - "@BioinfoTongLI"
+maintainers:
+  - "@BioinfoTongLI"
