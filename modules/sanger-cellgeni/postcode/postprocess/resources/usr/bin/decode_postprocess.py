@@ -130,6 +130,7 @@ def fit(
     else:
         w_star_mod = w_star
 
+    codes_inf = np.empty((0, D))
     if add_remaining_barcodes_prior > 0:
         # all possible barcodes
         barcodes_1234 = np.array(
@@ -147,6 +148,12 @@ def fit(
             if np.where(np.all(codes_inf == r, axis=1))[0].shape[0] != 0:
                 i = np.reshape(np.where(np.all(codes_inf == r, axis=1)), (1,))[0]
                 codes_inf = np.delete(codes_inf, i, axis=0)
+        if codes_inf.shape[0] == 0:
+            # every possible barcode is already a codebook or background code
+            # (e.g. one channel per round, where the only candidate is all-on):
+            # nothing to add, and splitting the prior over 0 codes divides by zero
+            print("no remaining barcodes to add; skipping add_remaining_barcodes_prior")
+    if add_remaining_barcodes_prior > 0 and codes_inf.shape[0] > 0:
         if not estimate_bkg:
             bkg_ind = codes_cpu.shape[0]
             inf_ind = np.append(
