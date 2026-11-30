@@ -10,6 +10,9 @@ keywords:
   - fusion
   - icechunk
   - ome-zarr
+operations:
+  - "op:estimate"
+  - "op:rearrange"
 tools:
   - "multiview-stitcher":
       description: "Registration and fusion of large imaging datasets in 2D and 3D"
