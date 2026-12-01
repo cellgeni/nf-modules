@@ -6,6 +6,8 @@ keywords:
   - rasterize
   - label
   - geotiff
+operations:
+  - "op:rasterize"
 tools:
   - "rasterio":
       description: "Python library and CLI for reading and writing geospatial raster datasets."

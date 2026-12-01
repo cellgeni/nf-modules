@@ -9,6 +9,8 @@ keywords:
   - xenium
   - label_transfer
   - cell_type_annotation
+operations:
+  - "op:classify"
 tools:
   - "segtraq":
       description: "SegTraQ is a quality-control toolkit for evaluating cell segmentations in spatial transcriptomics data"

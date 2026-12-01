@@ -7,6 +7,10 @@ keywords:
   - harmony
   - columbus
   - conversion
+operations:
+  - "op:convert"
+  - "op:apply"
+  - "op:project"
 tools:
   - "pe_to_ome_tif":
       description: "Python CLI to convert PerkinElmer Columbus/Harmony plate exports to OME-TIFF files and optional plate.companion.ome metadata."

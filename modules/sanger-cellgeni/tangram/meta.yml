@@ -6,6 +6,8 @@ keywords:
     - deconvolution
     - scRNA-seq
     - xenium
+operations:
+    - "op:classify"
 tools:
     - "tangram":
           description: Deep-learning tool for spatially-resolved single-cell analysis.

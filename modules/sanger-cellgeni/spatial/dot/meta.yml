@@ -4,6 +4,8 @@ keywords:
   - spatial
   - cell type transfer
   - deconvolution
+operations:
+  - "op:classify"
 tools:
   - "spatial":
       description: "DOT (Deconvolution of Spatial Transcriptomics) deconvolves spatial transcriptomics data using single-cell references."

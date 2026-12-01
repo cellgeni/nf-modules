@@ -5,6 +5,9 @@ keywords:
   - microscopy
   - image-processing
   - deconvolution
+operations:
+  - "op:enhance"
+  - "op:project"
 tools:
   - "omezarr_preprocess":
       description: "CLI wrapper script for OME-Zarr preprocessing, writing results back into an OME-Zarr store."

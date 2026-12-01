@@ -5,6 +5,10 @@ keywords:
   - segmentation
   - image analysis
   - starDist
+operations:
+  - "op:crop"
+  - "op:detect"
+  - "op:vectorize"
 tools:
   - "imaging":
       description: "A wrapper for starDist"

@@ -6,6 +6,8 @@ keywords:
   - sort
   - example
   - genomics
+operations:
+  - "op:collect"
 tools:
   - "imaging":
       ## TODO nf-core: Add a description and other details for the software below

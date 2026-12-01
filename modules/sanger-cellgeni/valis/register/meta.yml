@@ -5,6 +5,8 @@ keywords:
   - registration
   - whole-slide image
   - ome-tiff
+operations:
+  - "op:estimate"
 tools:
   - "valis":
       description: "Virtual Alignment of pathoLogy Image Series — automated registration of whole-slide images."

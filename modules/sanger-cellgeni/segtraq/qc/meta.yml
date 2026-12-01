@@ -8,6 +8,13 @@ keywords:
   - quality_control
   - xenium
   - segmentation
+operations:
+  - "op:score"
+  - "op:assign"
+  - "op:measure"
+  - "op:relate"
+  - "op:grow_shrink"
+  - "op:cluster"
 tools:
   - "segtraq":
       description: "SegTraQ is a quality-control toolkit for evaluating cell segmentations in spatial transcriptomics data"

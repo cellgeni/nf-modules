@@ -11,6 +11,8 @@ keywords:
   - anndata
   - xeniumranger
   - export
+operations:
+  - "op:export"
 tools:
   - "segger":
       description: "segger is a graph neural network-based cell segmentation tool for spatial transcriptomics data."

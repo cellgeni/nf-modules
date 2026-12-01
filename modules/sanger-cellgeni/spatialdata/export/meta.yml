@@ -7,6 +7,8 @@ keywords:
   - anndata
   - h5ad
   - image analysis
+operations:
+  - "op:convert"
 tools:
   - "spatialdata":
       description: "SpatialData is an open and interoperable data framework for spatial omics data."

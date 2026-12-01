@@ -5,6 +5,8 @@ keywords:
   - warp
   - registration
   - whole-slide image
+operations:
+  - "op:apply"
 tools:
   - "valis":
       description: "Virtual Alignment of pathoLogy Image Series — automated registration of whole-slide images."

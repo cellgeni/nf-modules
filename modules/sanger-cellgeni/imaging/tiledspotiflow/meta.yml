@@ -6,6 +6,9 @@ keywords:
   - image analysis
   - tiled data
   - spotiflow
+operations:
+  - "op:crop"
+  - "op:detect"
 tools:
   - "imaging":
       description: ""
