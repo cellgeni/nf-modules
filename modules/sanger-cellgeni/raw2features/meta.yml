@@ -6,6 +6,10 @@ keywords:
   - whole slide imaging
   - pathology
   - ome-zarr
+operations:
+  - "op:predict"
+  - "op:crop"
+  - "op:rescale"
 tools:
   - "raw2features":
       description: "raw2features extracts foundation-model patch embeddings from OME-Zarr whole-slide images, tiling tissue into patches and encoding them with pathology/scale-agnostic feature extractors (e.g. resnet50, CONCH, TITAN)."

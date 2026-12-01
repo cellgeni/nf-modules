@@ -9,6 +9,8 @@ keywords:
   - deconvolution
   - optimal transport
   - single-cell
+operations:
+  - "op:classify"
 
 tools:
   - "dotpy":

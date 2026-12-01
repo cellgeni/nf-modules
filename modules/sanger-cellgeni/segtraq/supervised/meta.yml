@@ -11,6 +11,9 @@ keywords:
   - xenium
   - marker_purity
   - contamination
+operations:
+  - "op:score"
+  - "op:aggregate"
 tools:
   - "segtraq":
       description: "SegTraQ is a quality-control toolkit for evaluating cell segmentations in spatial transcriptomics data"

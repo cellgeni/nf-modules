@@ -10,6 +10,8 @@ keywords:
   - cell type
   - optimal transport
   - anndata
+operations:
+  - "op:classify"
 tools:
   - "tacco":
       description: "Telling single-cell and spatial omics data apart: compositional annotation transfer based on optimal transport and other methods"

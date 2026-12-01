@@ -10,6 +10,9 @@ keywords:
   - registration
   - lddmm
   - spatialdata
+operations:
+  - "op:estimate"
+  - "op:apply"
 tools:
   - "stalign":
       description: "Alignment of spatial transcriptomics data with diffeomorphic metric mapping (LDDMM)"

@@ -4,6 +4,8 @@ keywords:
   - spatial transcriptomics
   - decoding
   - postcode
+operations:
+  - "op:classify"
 tools:
   - "postcode":
       description: "Probabilistic image-based spatial transcriptomics decoder"

@@ -4,6 +4,8 @@ keywords:
   - sort
   - example
   - genomics
+operations:
+  - "op:classify"
 tools:
   - "imaging":
       description: ""

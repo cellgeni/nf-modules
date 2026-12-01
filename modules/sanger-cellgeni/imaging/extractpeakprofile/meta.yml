@@ -4,6 +4,8 @@ name: "imaging_extractpeakprofile"
 description: Extract max intensity peak profile from an image stack with a file of peak coordinates
 keywords:
   - image
+operations:
+  - "op:measure"
 tools:
   - "imaging":
       description: "A bioimage analysis toolset of Tong LI"

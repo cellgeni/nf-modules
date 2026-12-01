@@ -6,6 +6,9 @@ keywords:
   - image analysis
   - StarDist
   - geojson
+operations:
+  - "op:detect"
+  - "op:vectorize"
 tools:
   - "stardist":
       description: "Object detection with star-convex shapes"
