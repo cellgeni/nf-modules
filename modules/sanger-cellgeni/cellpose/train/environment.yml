@@ -1,0 +1,12 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/environment-schema.json
+# Pins match quay.io/cellgeni/tiled_cellpose:v4.1.1-cu12.9.1. Unlike the container, a conda env has no
+# bundled cpsam weights: cellpose downloads them to $CELLPOSE_LOCAL_MODELS_PATH (~/.cellpose/models) on first use.
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - "conda-forge::cellpose=4.1.1"
+  - "conda-forge::procps-ng=4.0.6"
+  - "conda-forge::python=3.12.16"
+  - "conda-forge::pytorch=2.8.0"

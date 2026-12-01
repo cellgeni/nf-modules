@@ -6,6 +6,8 @@ keywords:
   - merge polygons
   - outlines
   - shapely
+operations:
+  - "op:link"
 
 tools:
   - "mergeoutlines":

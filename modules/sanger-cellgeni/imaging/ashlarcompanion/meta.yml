@@ -5,6 +5,10 @@ keywords:
   - image_processing
   - alignment
   - registration
+operations:
+  - "op:estimate"
+  - "op:apply"
+  - "op:rearrange"
 tools:
   - "ashlar":
       description: "Alignment by Simultaneous Harmonization of Layer/Adjacency Registration"

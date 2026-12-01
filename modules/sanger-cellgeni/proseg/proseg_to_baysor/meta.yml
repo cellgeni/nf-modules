@@ -6,6 +6,8 @@ keywords:
   - segmentation
   - spatial
   - transcriptomics
+operations:
+  - "op:export"
 tools:
   - "proseg":
       description: "Proseg (probabilistic segmentation) is a cell segmentation method for in situ spatial transcriptomics."

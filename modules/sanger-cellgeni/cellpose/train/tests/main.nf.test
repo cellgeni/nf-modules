@@ -1,0 +1,132 @@
+nextflow_process {
+
+    name "Test Process CELLPOSE_TRAIN"
+    script "../main.nf"
+    process "CELLPOSE_TRAIN"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_sangercellgeni"
+    tag "cellpose"
+    tag "cellpose/train"
+
+    // tests/data: synthetic 256x256 uint8 blob images, each with a uint16 label image
+    // (<name>_masks.tif, 25 cells). train/: 3 pairs, test/: 1 pair.
+    // Trained weights are not deterministic across GPUs, so they are checked by size, not md5.
+
+    test("cpsam - files - with test set") {
+
+        when {
+            params {
+                module_args = "--n_epochs 2"
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    files("${moduleDir}/tests/data/train/*.tif", checkIfExists: true),
+                    files("${moduleDir}/tests/data/test/*.tif", checkIfExists: true),
+                    [],
+                ]
+                """
+            }
+        }
+
+        then {
+            def log = path(process.out.log[0][1]).text
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.model[0][1]).size() > 100_000_000 },
+                { assert log.contains('n_epochs=2, n_train=3, n_test=1') },
+                { assert log.contains('model trained and saved to') },
+                { assert snapshot(
+                    file(process.out.model[0][1]).name,
+                    process.out.checkpoints,
+                    process.out.findAll { key, val -> key.startsWith('versions') },
+                ).match() }
+            )
+        }
+    }
+
+    test("fine-tune trained model - directory - no test set - checkpoints") {
+
+        setup {
+            run("CELLPOSE_TRAIN", alias: "CELLPOSE_TRAIN_BASE") {
+                script "../main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'base' ],
+                        files("${moduleDir}/tests/data/train/*.tif", checkIfExists: true),
+                        [],
+                        [],
+                    ]
+                    """
+                }
+            }
+        }
+
+        when {
+            params {
+                module_args = "--n_epochs 3 --save_every 1 --save_each"
+            }
+            process {
+                """
+                input[0] = CELLPOSE_TRAIN_BASE.out.model.map { meta, model ->
+                    [
+                        [ id:'finetuned' ],
+                        file("${moduleDir}/tests/data/train", checkIfExists: true),
+                        [],
+                        model,
+                    ]
+                }
+                """
+            }
+        }
+
+        then {
+            def log = path(process.out.log[0][1]).text
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.model[0][1]).size() > 100_000_000 },
+                { assert log.contains('loading model cellpose_pretrained/base') },
+                { assert log.contains('n_epochs=3, n_train=3, n_test=None') },
+                // the staged input directory must not receive cellpose's _flows.tif files
+                { assert !file("${moduleDir}/tests/data/train").listFiles().any { it.name.contains('_flows') } },
+                { assert snapshot(
+                    file(process.out.model[0][1]).name,
+                    [process.out.checkpoints[0][1]].flatten().collect { file(it).name },
+                    process.out.findAll { key, val -> key.startsWith('versions') },
+                ).match() }
+            )
+        }
+    }
+
+    test("cpsam - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                module_args = "--n_epochs 2"
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    files("${moduleDir}/tests/data/train/*.tif", checkIfExists: true),
+                    files("${moduleDir}/tests/data/test/*.tif", checkIfExists: true),
+                    [],
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+}

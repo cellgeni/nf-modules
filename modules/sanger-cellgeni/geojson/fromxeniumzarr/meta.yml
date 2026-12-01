@@ -6,6 +6,8 @@ keywords:
   - xenium
   - zarr
   - geojson
+operations:
+  - "op:export"
 tools:
   - "export_zarr_polygons_to_geojson":
       description: "Export polygon_sets from a Xenium-style cells.zarr.zip file as a validated GeoJSON FeatureCollection with cell feature identifiers."

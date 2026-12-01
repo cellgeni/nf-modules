@@ -5,6 +5,9 @@ keywords:
   - registration
   - microscopy
   - alignment
+operations:
+  - "op:estimate"
+  - "op:apply"
 tools:
   - "microaligner":
       description: "Automated registration of large-scale multi-cycle microscopy images using feature-based and optical flow methods."

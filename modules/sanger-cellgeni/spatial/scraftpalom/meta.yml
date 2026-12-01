@@ -4,6 +4,9 @@ keywords:
   - registration
   - alignment
   - spatial
+operations:
+  - "op:estimate"
+  - "op:apply"
 tools:
   - "spatial":
       description: ""

@@ -7,6 +7,10 @@ keywords:
     - imaging
     - image_analysis
     - deep-learning
+operations:
+    - "op:crop"
+    - "op:detect"
+    - "op:vectorize"
 tools:
     - "imaging":
           description: "cellpose is an anatomical segmentation algorithm written in Python 3 by Carsen Stringer and Marius Pachitariu."

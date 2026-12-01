@@ -11,6 +11,9 @@ keywords:
   - ome-zarr
   - ome-tiff
   - conversion
+operations:
+  - "op:collect"
+  - "op:convert"
 tools:
   - "phenix-icechunk":
       description: "Expose an Opera Phenix / Harmony Index.xml export as a virtual OME-Zarr plate in an icechunk repo"
