@@ -5,6 +5,8 @@ keywords:
   - peaks
   - tiled_analysis
   - imaging
+operations:
+  - "op:link"
 tools:
   - "imaging":
       description: "Merge peaks from multiple peak files (csv)"

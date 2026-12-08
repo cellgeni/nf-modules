@@ -10,6 +10,9 @@ keywords:
   - xenium
   - 3d
   - volume
+operations:
+  - "op:assign"
+  - "op:score"
 tools:
   - "segtraq":
       description: "SegTraQ is a quality-control toolkit for evaluating cell segmentations in spatial transcriptomics data"

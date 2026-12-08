@@ -6,6 +6,10 @@ keywords:
   - sort
   - example
   - genomics
+operations:
+  - "op:convert"
+  - "op:enhance"
+  - "op:project"
 tools:
   - "imaging":
       ## TODO nf-core: Add a description and other details for the software below

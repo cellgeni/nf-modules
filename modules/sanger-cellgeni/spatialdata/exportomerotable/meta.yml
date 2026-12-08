@@ -6,6 +6,8 @@ keywords:
   - spatialdata
   - omero
   - csv
+operations:
+  - "op:export"
 tools:
   - "spatialdata":
       description: "SpatialData is an open and interoperable data framework for spatial omics data."

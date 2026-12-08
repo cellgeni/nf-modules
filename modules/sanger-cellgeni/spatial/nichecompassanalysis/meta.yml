@@ -8,6 +8,9 @@ keywords:
   - spatial_reference_mapping
   - analysis
   - deep-learning
+operations:
+  - "op:cluster"
+  - "op:aggregate"
 tools:
   - "nichecompass":
       description: "NicheCompass is a package for end-to-end analysis of spatial multiomics data by the Lotfollahi Lab"

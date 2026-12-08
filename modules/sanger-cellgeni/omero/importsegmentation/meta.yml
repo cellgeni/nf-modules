@@ -6,6 +6,8 @@ keywords:
   - roi
   - segmentation
   - csv
+operations:
+  - "op:rasterize"
 tools:
   - "ROI_Converter_NGFF":
       description: "Convert NGFF ROI data and import/attach segmentation tables to OMERO."

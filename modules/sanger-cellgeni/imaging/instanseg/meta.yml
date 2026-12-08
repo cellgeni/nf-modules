@@ -5,6 +5,10 @@ keywords:
   - image analysis
   - segmentation
   - instanseg
+operations:
+  - "op:crop"
+  - "op:detect"
+  - "op:vectorize"
 tools:
   - "imaging":
       description: "A wrapper of InstanSeg segmentation tool"

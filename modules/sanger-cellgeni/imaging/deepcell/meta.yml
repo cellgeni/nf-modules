@@ -5,6 +5,10 @@ keywords:
   - image analysis
   - image segmentation
   - imaging
+operations:
+  - "op:crop"
+  - "op:detect"
+  - "op:vectorize"
 tools:
   - "imaging":
       description: "This module runs deepcell on a crop of an image"
