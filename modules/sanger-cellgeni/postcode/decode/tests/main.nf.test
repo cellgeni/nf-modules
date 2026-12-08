@@ -4,6 +4,7 @@ nextflow_process {
     name "Test Process POSTCODE_DECODE"
     script "../main.nf"
     process "POSTCODE_DECODE"
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_sanger-cellgeni"
@@ -13,7 +14,7 @@ nextflow_process {
     test("merfish - npy - 1") {
 
         when {
-            params.module_args = '--train_params {up_prc_to_remove:99.95}'
+            params.module_args = '--up_prc_to_remove 99.95 --device cpu'
             process {
                 """
                 input[0] = [
@@ -38,7 +39,7 @@ nextflow_process {
     test("merfish - npy - 5000") {
 
         when {
-            params.module_args = '--train_params {up_prc_to_remove:99.95}'
+            params.module_args = '--up_prc_to_remove 99.95 --device cpu'
             process {
                 """
                 input[0] = [
@@ -63,7 +64,7 @@ nextflow_process {
     test("merfish - npy - 100000") {
 
         when {
-            params.module_args = '--train_params {up_prc_to_remove:99.95}'
+            params.module_args = '--up_prc_to_remove 99.95 --device cpu'
             process {
                 """
                 input[0] = [
@@ -85,12 +86,45 @@ nextflow_process {
 
     }
 
+    test("merfish - npy - 100000 - gpu") {
+
+        tag "gpu"
+        config "./gpu.config"
+
+        when {
+            params.module_args = ''
+            process {
+                """
+                input[0] = [
+                    [ id:'merfish_100000_gpu'],
+                    file(params.modules_testdata_base_path + 'MERFISH/for_decoding/merfish_100000_reformatted_profile.npy', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'MERFISH/for_decoding/merfish_100000_starfish_codebook.json', checkIfExists: true),
+                    file(params.modules_testdata_base_path + 'MERFISH/merfish_transcript_locations_100000.csv', checkIfExists: true),
+                ]
+                """
+            }
+        }
+
+        then {
+            // decode.py errors out if --device cuda is passed without a usable GPU, so
+            // success means training ran on the GPU. GPU output is reproducible on
+            // a given GPU model but may differ across GPU architectures/CUDA
+            // versions, so only check that the model file exists.
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.model_params_and_losses[0][1]).exists() },
+                { assert snapshot(process.out.versions).match() }
+            )
+        }
+
+    }
+
     test("stub") {
 
         options "-stub"
         
         when {
-            params.module_args = '--train_params {up_prc_to_remove:99.95}'
+            params.module_args = '--up_prc_to_remove 99.95 --device cpu'
             process {
                 """
                 input[0] = [
