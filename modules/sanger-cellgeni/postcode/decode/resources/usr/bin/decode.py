@@ -25,6 +25,7 @@ def decode(
     up_prc_to_remove: float = 99.95,
     num_iter: int = 60,
     zero_threshold=0.5,
+    device: str = "auto",
 ) -> pd.DataFrame:
     """
     Decodes spots using the Postcode algorithm.
@@ -44,6 +45,9 @@ def decode(
             disable this filtering entirely (e.g. for a small/pre-cleaned
             profile where the percentile itself may be unstable).
         num_iter: number of SVI training iterations.
+        device: torch device to train on: "auto" (default; cuda if available,
+            else cpu), "cpu", "cuda" or "cuda:N". Output is always saved
+            as CPU tensors.
 
     Returns:
         pd.DataFrame: A pandas DataFrame containing the decoded spots and their locations.
@@ -88,6 +92,7 @@ def decode(
         print_training_progress=False,
         up_prc_to_remove=up_prc_to_remove,
         num_iter=num_iter,
+        device=device,
     )
 
     # Serialize parameters, losses, and data_norm to disk

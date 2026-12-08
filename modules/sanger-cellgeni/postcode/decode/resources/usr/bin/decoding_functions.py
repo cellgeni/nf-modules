@@ -1,6 +1,7 @@
 import numpy as np
 import pyro
 import torch
+import torch.distributions.multivariate_normal as _mvn_module
 from pyro import poutine
 from pyro.distributions import Categorical, constraints, MultivariateNormal
 from pyro.infer import config_enumerate, SVI, TraceEnum_ELBO
@@ -9,6 +10,34 @@ from pyro.optim import Adam
 from tqdm import tqdm
 
 assert pyro.__version__.startswith("1")
+
+
+# On CUDA, MultivariateNormal.log_prob solves one triangular system whose
+# right-hand side has (enumerated classes x batch) columns; cuBLAS trsmBatched
+# rejects more than ~2^19 columns (CUBLAS_STATUS_NOT_SUPPORTED), e.g. 49 classes
+# x 15000 spots. Split such calls into row chunks - mathematically identical.
+# CPU tensors go straight to the original implementation.
+_orig_batch_mahalanobis = _mvn_module._batch_mahalanobis
+_CUDA_MAHALANOBIS_CHUNK = 2**18
+
+
+def _chunked_batch_mahalanobis(bL, bx):
+    if not bx.is_cuda or bL.dim() != 2:
+        return _orig_batch_mahalanobis(bL, bx)
+    n = bx.size(-1)
+    flat_x = bx.reshape(-1, n)
+    if flat_x.size(0) <= _CUDA_MAHALANOBIS_CHUNK:
+        return _orig_batch_mahalanobis(bL, bx)
+    out = torch.cat(
+        [
+            _orig_batch_mahalanobis(bL, chunk)
+            for chunk in flat_x.split(_CUDA_MAHALANOBIS_CHUNK)
+        ]
+    )
+    return out.reshape(bx.shape[:-1])
+
+
+_mvn_module._batch_mahalanobis = _chunked_batch_mahalanobis
 
 # import pysnooper
 
@@ -125,6 +154,7 @@ def train_and_save_model(
     up_prc_to_remove: float = 99.95,
     print_training_progress=True,
     set_seed=1,
+    device="auto",
 ):
     # INPUT:
     # spots: a numpy array of dim N x C x R (number of spots x coding channels x rounds);
@@ -135,8 +165,21 @@ def train_and_save_model(
     # 'params': estimated model parameters
     # 'norm_const': constants used for normalization of spots prior to model fitting
 
-    # if cuda available, runs on gpu
-    torch.set_default_tensor_type("torch.FloatTensor")
+    # device: "cpu", "cuda" (or "cuda:N"), or "auto" (cuda if available).
+    # The model creates its tensors (pyro params, torch.ones/eye/rand, ...)
+    # without an explicit device, so route them through the default tensor type.
+    if device == "auto":
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+    device = torch.device(device)
+    if device.type == "cuda":
+        if not torch.cuda.is_available():
+            raise RuntimeError("device='cuda' requested but CUDA is not available")
+        if device.index is not None:
+            torch.cuda.set_device(device)
+        torch.set_default_tensor_type("torch.cuda.FloatTensor")
+    else:
+        torch.set_default_tensor_type("torch.FloatTensor")
+    print(f"Training on {device}")
 
     N = spots.shape[0]
     if N == 0:
@@ -146,8 +189,8 @@ def train_and_save_model(
     R = spots.shape[2]
     K = barcodes_01.shape[0]
     D = C * R
-    data = torch_format(spots)
-    codes = torch_format(barcodes_01)
+    data = torch_format(spots).to(device)
+    codes = torch_format(barcodes_01).to(device)
 
     if estimate_bkg:
         bkg_ind = codes.shape[0]
@@ -156,7 +199,9 @@ def train_and_save_model(
         bkg_ind = np.empty((0,), dtype=np.int32)
     if np.any(estimate_additional_barcodes is not None):
         inf_ind = codes.shape[0] + np.arange(estimate_additional_barcodes.shape[0])
-        codes = torch.cat((codes, torch_format(estimate_additional_barcodes)))
+        codes = torch.cat(
+            (codes, torch_format(estimate_additional_barcodes).to(device))
+        )
     else:
         inf_ind = np.empty((0,), dtype=np.int32)
 
@@ -235,7 +280,10 @@ def train_and_save_model(
 
     print(bkg_ind, inf_ind, estimate_bkg)
 
-    return {
+    # Always serialise on CPU so POSTCODE_POSTPROCESS can torch.load() the
+    # result on a machine without a GPU.
+    torch.set_default_tensor_type("torch.FloatTensor")
+    out = {
         "w_star": w_star,
         "sigma_ch_v_star": sigma_ch_v_star,
         "sigma_ro_v_star": sigma_ro_v_star,
@@ -260,3 +308,4 @@ def train_and_save_model(
         "inf_ind": np.array(inf_ind),
         "estimate_bkg": estimate_bkg,
     }
+    return {k: v.cpu() if isinstance(v, torch.Tensor) else v for k, v in out.items()}
