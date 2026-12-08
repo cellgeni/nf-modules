@@ -1,0 +1,5 @@
+gene,code,cycle1_channel0_DAPI,cycle1_channel1_A425,cycle1_channel2_AF488,cycle1_channel3_Cy3,cycle1_channel4_Cy5,cycle2_channel0_DAPI,cycle2_channel1_A425,cycle2_channel2_AF488,cycle2_channel3_Cy3,cycle2_channel4_Cy5,cycle3_channel0_DAPI,cycle3_channel1_A425,cycle3_channel2_AF488,cycle3_channel3_Cy3,cycle3_channel4_Cy5
+GeneA,123,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0
+GeneB,234,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1
+GeneC,341,0,0,0,1,0,0,0,0,0,1,0,1,0,0,0
+GeneD,412,0,0,0,0,1,0,1,0,0,0,0,0,1,0,0
