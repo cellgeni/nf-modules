@@ -1,5 +1,6 @@
 process POSTCODE_DECODE {
     tag "${meta.id}"
+    label 'process_gpu'
 
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
         ? 'quay.io/cellgeni/postcode:0.2.1'
