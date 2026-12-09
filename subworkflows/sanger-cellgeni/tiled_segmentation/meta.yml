@@ -1,5 +1,10 @@
-name: "tiled_cellpose"
-description: A tiled version of CellPose to faciliate processing of large images on HPC
+name: "tiled_segmentation"
+description: |
+  A tiled version of CellPose to faciliate processing of large images on HPC.
+  With method CELLPOSE, tiles are segmented by cellpose/predict (a typed process, Nextflow >= 26.04)
+  at every diameter in `params.cell_diameters`, with the built-in cpsam model or, when
+  `params.cellpose_model` is set, with that trained Cellpose model file (e.g. from cellpose/train).
+  cellpose/predict reports its version to the `versions` topic rather than to the `versions` output.
 keywords:
   - cellpose
   - segmentation
@@ -23,7 +28,7 @@ input:
       type: string
       description: |
         The method to use for segmentation
-        Options: [ 'cellpose', 'stardist', 'instanseg' ]
+        Options: [ 'CELLPOSE', 'STARDIST', 'INSTANSEG' ]
       
 output:
   - wkt:

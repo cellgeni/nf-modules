@@ -81,27 +81,4 @@ nextflow_workflow {
 
     }
 
-    test("nuclear - tif - deepcell") {
-
-        when {
-            workflow {
-                """
-                input[0] = Channel.of([
-                    [ id:'test'], // meta map
-                    file(params.modules_testdata_base_path + 'imaging/segmentation/nuclear_image.tif', checkIfExists: true),
-                ])
-                input[1] = 'DEEPCELL'
-                """
-            }
-        }
-
-        then {
-            assertAll(
-                { assert workflow.success },
-                { assert snapshot(workflow.out).match() }
-            )
-        }
-
-    }
-
 }

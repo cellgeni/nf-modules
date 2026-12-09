@@ -1,11 +1,47 @@
 {
     "proseg - stub": {
         "content": [
-            [
-                "versions.yml:md5,192f1e1e121e1de1eeacfbc09c7f5a7d"
-            ]
+            {
+                "0": [
+                    {
+                        "cell_hulls": [
+                            
+                        ],
+                        "cell_metadata": "test_run_proseg-cell-metadata.csv.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                        "cell_polygons": "test_run_proseg-cell-polygons.geojson.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                        "cell_polygons_layers": "test_run_proseg-cell-polygons-layers.geojson.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                        "cell_voxels": [
+                            
+                        ],
+                        "expected_counts": "test_run_proseg-expected-counts.csv.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                        "gene_metadata": [
+                            
+                        ],
+                        "maxpost_counts": [
+                            
+                        ],
+                        "meta": {
+                            "id": "test_run_proseg"
+                        },
+                        "metagene_loadings": [
+                            
+                        ],
+                        "metagene_rates": [
+                            
+                        ],
+                        "output_rates": [
+                            
+                        ],
+                        "transcript_metadata": "test_run_proseg-transcript-metadata.csv.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                        "union_cell_polygons": "test_run_proseg-cell-polygons-union.geojson.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                        "zarr": [
+                            
+                        ]
+                    }
+                ]
+            }
         ],
-        "timestamp": "2026-10-09T18:37:58.564002152",
+        "timestamp": "2026-12-09T19:30:03.276459805",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -13,21 +49,63 @@
     },
     "proseg - transcripts.csv": {
         "content": [
-            [
-                "versions.yml:md5,45544907eabe6e18d91c2e423e330b11"
-            ],
-            {
-                "PROSEG": {
-                    "proseg": "3.2.0"
-                }
-            },
             "zarr exists: true",
             "cell metadata header: cell,original_cell_id,centroid_x,centroid_y,centroid_z,cluster,volume,surface_area,scale",
             "cell_polygons_layers - minimum file size > 5kb: true",
             "union_cell_polygons - minimum file size > 5kb: true",
-            "%%MatrixMarket matrix coordinate real general"
+            "%%MatrixMarket matrix coordinate real general",
+            "test_run_proseg-transcript-metadata.csv.gz",
+            "test_run_proseg-cell-polygons.geojson.gz"
         ],
-        "timestamp": "2026-10-09T18:37:53.161771839",
+        "timestamp": "2026-12-09T19:29:21.010256388",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "proseg - prior segmentation - stub": {
+        "content": [
+            {
+                "0": [
+                    {
+                        "cell_hulls": [
+                            
+                        ],
+                        "cell_metadata": "test_run_proseg-cell-metadata.csv:md5,1a60c330fb42841e8dcf3cd507a70bfc",
+                        "cell_polygons": "test_run_proseg-cell-polygons.geojson.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                        "cell_polygons_layers": "test_run_proseg-cell-polygons-layers.geojson.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                        "cell_voxels": [
+                            
+                        ],
+                        "expected_counts": "test_run_proseg-expected-counts.mtx.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                        "gene_metadata": [
+                            
+                        ],
+                        "maxpost_counts": [
+                            
+                        ],
+                        "meta": {
+                            "id": "test_run_proseg"
+                        },
+                        "metagene_loadings": [
+                            
+                        ],
+                        "metagene_rates": [
+                            
+                        ],
+                        "output_rates": [
+                            
+                        ],
+                        "transcript_metadata": "test_run_proseg-transcript-metadata.parquet:md5,1a60c330fb42841e8dcf3cd507a70bfc",
+                        "union_cell_polygons": "test_run_proseg-cell-polygons-union.geojson.gz:md5,68b329da9893e34099c7d8ad5cb9c940",
+                        "zarr": [
+                            
+                        ]
+                    }
+                ]
+            }
+        ],
+        "timestamp": "2026-12-09T19:30:08.547204361",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"

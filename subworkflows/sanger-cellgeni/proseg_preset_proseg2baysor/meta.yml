@@ -1,6 +1,7 @@
 name: "proseg_preset_proseg2baysor"
 description: |
-  Run proseg with the Xenium preset on a transcripts parquet, convert the resulting
+  Run proseg with the Xenium preset on a transcripts parquet, optionally starting from a prior cell
+  segmentation (e.g. from Cellpose), convert the resulting
   SpatialData zarr to Baysor-style cell polygons and transcript metadata with
   proseg-to-baysor, and normalise the polygons into a GeoJSON FeatureCollection
   suitable for xeniumranger import-segmentation.
@@ -20,12 +21,22 @@ input:
       description: |
         Xenium bundle path (currently unused).
         Structure: [ val(meta), path(xenium_bundle) ]
-  - ch_transcripts_parquet:
-      type: file
+  - ch_samples:
+      type: map
       description: |
-        Xenium transcripts file.
-        Structure: [ val(meta), path(transcripts.parquet) ]
-      pattern: "*.parquet"
+        One record per sample, holding its transcripts and, optionally, the prior cell segmentation
+        that goes with them. Fields:
+        meta: sample metadata, e.g. [ id:'sample1' ].
+        transcripts: Xenium transcripts.parquet.
+        segmentation (optional): 2D label mask (0 = background, 1..N = cells; rows = y,
+        columns = x), uint32 .npy or .npy.gz, e.g. from Cellpose. Proseg starts from these cells
+        instead of Xenium's own and refines them with the transcripts.
+        segmentation_scale (optional): microns per mask pixel; default 0.2125 (the Xenium
+        morphology image).
+        segmentation_cellprobs (optional): Cellpose cell probabilities for the mask, float32
+        .npy or .npy.gz.
+        Samples without a segmentation use Xenium's own cells.
+        Structure: record(meta, transcripts, segmentation?, segmentation_scale?, segmentation_cellprobs?)
 output:
   - proseg_sd_zarr:
       type: directory
@@ -43,7 +54,9 @@ output:
       description: "Coordinate space of the polygons (value channel, always `microns`)"
   - versions:
       type: file
-      description: File containing software versions
+      description: |
+        Software versions of proseg/proseg_to_baysor and geojson/featurecollection.
+        proseg/proseg reports its version to the `versions` topic instead.
       pattern: "versions.yml"
 authors:
   - "@tl10"

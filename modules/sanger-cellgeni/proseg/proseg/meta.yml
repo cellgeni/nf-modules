@@ -1,7 +1,16 @@
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: "proseg"
-description: "Proseg (probabilistic segmentation) is a cell segmentation method for in situ spatial transcriptomics."
+description: |
+  Proseg (probabilistic segmentation) is a cell segmentation method for in situ spatial
+  transcriptomics. It can start from an existing cell segmentation (e.g. from Cellpose), given as a
+  label mask, and refine it with the transcripts.
+  This is a typed process (`nextflow.enable.types`, Nextflow >= 26.04): it takes one `ProsegInput`
+  record per sample and emits one record per sample, e.g.
+  `record(meta: [id:'s1'], transcripts: file('transcripts.parquet'), preset: 'xenium', segmentation: file('masks.npy.gz'), segmentation_scale: 0.2125)`.
+  Record fields are given by name; all but `meta` and `transcripts` may be left out or null.
+  Other proseg options (e.g. `--prior-weight`, `--voxel-layers`, `--cellpose-x-transform a b c
+  --cellpose-y-transform a b c`) go in `ext.args`.
 keywords:
   - segmentation
   - spatial
@@ -14,181 +23,157 @@ tools:
       tool_dev_url: "https://github.com/dcjones/proseg"
       doi: "10.1038/s41592-025-02697-0"
       licence: ["GPLv3"]
+      identifier: ""
 
 input:
+  # one ProsegInput record
   - - meta:
         type: map
-        description: Groovy Map containing sample information
+        description: Groovy Map containing sample information, e.g. `[ id:'sample1' ]`
     - transcripts:
         type: file
-        description: Transcript ids, genes, revised positions, assignment probability, etc.
-        pattern: "*transcript-metadata.{csv.gz,csv,parquet}"
-  - mode:
-      type: string
-      description: Proseg preset mode
-      enum: ["xenium", "merfish", "cosmx"]
-  - - transcript_metadata_fmt:
+        description: |
+          Transcript table (CSV, CSV.gz or parquet) or a SpatialData/AnnData zarr (with
+          `--zarr`/`--anndata` in ext.args).
+        pattern: "*.{csv,csv.gz,parquet,zarr}"
+        ontologies:
+          - edam: http://edamontology.org/format_3752 # CSV
+    - preset:
         type: string
-        description: Format of the transcript metadata file
+        description: |
+          Optional proseg platform preset, passed as `--<preset>`: xenium, cosmx, cosmx-micron,
+          merscope, merfish or visiumhd. Leave out to give the input columns in ext.args instead.
+    - segmentation:
+        type: file
+        description: |
+          Optional prior cell segmentation (`--cellpose-masks`): a 2D label mask (0 = background,
+          1..N = cells; rows = y, columns = x) as a uint32 .npy, optionally gzipped, e.g. from
+          Cellpose. Proseg starts from these cells instead of the platform's own (e.g. Xenium's
+          cell_id) and refines them with the transcripts.
+        pattern: "*.{npy,npy.gz}"
+        ontologies: []
+    - segmentation_cellprobs:
+        type: file
+        description: |
+          Optional Cellpose cell probabilities for `segmentation` (`--cellpose-cellprobs`):
+          float32 logits of the same shape, as .npy, optionally gzipped. Needs `segmentation`.
+        pattern: "*.{npy,npy.gz}"
+        ontologies: []
+    - segmentation_scale:
+        type: float
+        description: |
+          Microns per `segmentation` pixel (`--cellpose-scale`). Needed with a segmentation, except
+          with the xenium preset, where proseg assumes 0.2125 (the Xenium morphology image). Leave
+          out when giving `--cellpose-x-transform`/`--cellpose-y-transform` in ext.args instead.
+    - transcript_metadata_fmt:
+        type: string
+        description: Format of the transcript metadata output; csv, csv.gz (default) or parquet
         enum: ["csv", "csv.gz", "parquet"]
     - cell_metadata_fmt:
-        type: file
-        description: Format of the cell metadata file
+        type: string
+        description: Format of the cell metadata output; csv, csv.gz (default) or parquet
         enum: ["csv", "csv.gz", "parquet"]
     - expected_counts_fmt:
-        type: file
-        description: Format of the expected counts file
-        enum: ["csv", "csv.gz", "parquet"]
+        type: string
+        description: Format of the expected counts output; csv, csv.gz (default), parquet or mtx.gz
+        enum: ["csv", "csv.gz", "parquet", "mtx.gz"]
 
 output:
-  transcript_metadata:
+  # The process has one, unnamed, output (`PROSEG.out`; `process.out[0]` in nf-test): a channel of
+  # records, one per sample. Its elements are the record's fields, accessed by name (e.g.
+  # `proseg.zarr`), not by position. The last seven fields hold extra outputs requested in ext.args
+  # and named with the module's prefix (e.g. `--output-rates <meta.id>-output-rates.csv.gz`); they
+  # are empty lists when not requested.
+  proseg:
     - - meta:
           type: map
           description: Groovy Map containing sample information
-      - "*transcript-metadata.{csv,csv.gz,parquet}":
+      - zarr:
+          type: directory
+          description: SpatialData zarr with the segmentation (`<prefix>output.zarr`)
+          pattern: "*output.zarr"
+      - transcript_metadata:
           type: file
           description: Transcript ids, genes, revised positions, assignment probability, etc.
-          pattern: "*transcript-metadata.{csv.gz,csv,parquet}"
+          pattern: "*transcript-metadata.{csv,csv.gz,parquet}"
           ontologies:
             - edam: http://edamontology.org/format_3752 # CSV
-            - edam: http://edamontology.org/format_3989 # GZIP format
-  union_cell_polygons:
-    - - meta:
-          type: map
-          description: Groovy Map containing sample information
-      - "*cell-polygons-union.geojson.gz":
+      - cell_metadata:
           type: file
-          description: Union cell polygons
-          pattern: "*cell-polygons-union.geojson.gz"
-  cell_polygons:
-    - - meta:
-          type: map
-          description: Groovy Map containing sample information
-      - "*cell-polygons.geojson.gz":
+          description: Cell metadata (cell, original_cell_id, centroid, volume, ...)
+          pattern: "*cell-metadata.{csv,csv.gz,parquet}"
+          ontologies:
+            - edam: http://edamontology.org/format_3752 # CSV
+      - expected_counts:
           type: file
-          description: Cell polygons file
+          description: Expected transcript counts per cell
+          pattern: "*expected-counts.{csv,csv.gz,parquet,mtx.gz}"
+          ontologies: []
+      - cell_polygons:
+          type: file
+          description: Consensus non-overlapping 2D cell polygons
           pattern: "*cell-polygons.geojson.gz"
-  cell_metadata:
-    - - meta:
-          type: map
-          description: Groovy Map containing sample information
-      - "*cell-metadata.{csv,csv.gz,parquet}":
-          type: file
-          description: Cell metadata file
-          pattern: "*cell-metadata.{csv.gz,csv,parquet}"
           ontologies:
-            - edam: http://edamontology.org/format_3752 # CSV
-            - edam: http://edamontology.org/format_3989 # GZIP format
-  cell_polygons_layers:
-    - - meta:
-          type: map
-          description: Groovy Map containing sample information
-      - "*cell-polygons-layers.geojson.gz":
+            - edam: http://edamontology.org/format_3464 # JSON
+      - cell_polygons_layers:
           type: file
-          description: Cell polygon layers file
+          description: Cell polygons for each layer of voxels along z
           pattern: "*cell-polygons-layers.geojson.gz"
-  expected_counts:
-    - - meta:
-          type: map
-          description: Groovy Map containing sample information
-      - "*expected-counts.{csv,csv.gz,parquet}":
-          type: file
-          description: Expected transcript counts file
-          pattern: "*expected-counts.{csv.gz,csv,parquet}"
           ontologies:
-            - edam: http://edamontology.org/format_3752 # CSV
-            - edam: http://edamontology.org/format_3989 # GZIP format
-  maxpost_counts:
-    - - meta:
-          type: map
-          description: Groovy Map containing sample information
-      - "*maxpost-counts.{csv,csv.gz,parquet}":
+            - edam: http://edamontology.org/format_3464 # JSON
+      - union_cell_polygons:
           type: file
-          description: point estimate of counts per cell
-          pattern: "*maxpost-counts.{csv.gz,csv,parquet}"
-          optional: true
+          description: Cell polygons flattened (unioned) to 2D
+          pattern: "*cell-polygons-union.geojson.gz"
           ontologies:
-            - edam: http://edamontology.org/format_3752 # CSV
-            - edam: http://edamontology.org/format_3989 # GZIP format
-  output_rates:
-    - - meta:
-          type: map
-          description: Groovy Map containing sample information
-      - "*output-rates.{csv,csv.gz,parquet}":
+            - edam: http://edamontology.org/format_3464 # JSON
+      - maxpost_counts:
           type: file
-          description: Estimated poisson expression rates for each cell
-          pattern: "*output-rates.{csv.gz,csv,parquet}"
-          optional: true
-          ontologies:
-            - edam: http://edamontology.org/format_3752 # CSV
-            - edam: http://edamontology.org/format_3989 # GZIP format
-  cell_hulls:
-    - - meta:
-          type: map
-          description: Groovy Map containing sample information
-      - "*cell-hulls.{csv,csv.gz,parquet}":
+          description: Point estimate of counts per cell (`--output-counts`), if requested
+          pattern: "*maxpost-counts.{csv,csv.gz,parquet}"
+          ontologies: []
+      - output_rates:
           type: file
-          description: Cell convex hulls
-          pattern: "*cell-hulls.{csv.gz,csv,parquet}"
-          optional: true
-          ontologies:
-            - edam: http://edamontology.org/format_3752 # CSV
-            - edam: http://edamontology.org/format_3989 # GZIP format
-  gene_metadata:
-    - - meta:
-          type: map
-          description: Groovy Map containing sample information
-      - "*gene-metadata.{csv,csv.gz,parquet}":
+          description: Estimated Poisson expression rates per cell (`--output-rates`), if requested
+          pattern: "*output-rates.{csv,csv.gz,parquet}"
+          ontologies: []
+      - cell_hulls:
           type: file
-          description: gene metadata
-          pattern: "*gene-metadata.{csv.gz,csv,parquet}"
-          optional: true
-          ontologies:
-            - edam: http://edamontology.org/format_3752 # CSV
-            - edam: http://edamontology.org/format_3989 # GZIP format
-  metagene_rates:
-    - - meta:
-          type: map
-          description: Groovy Map containing sample information
-      - "*metagene-rates.{csv,csv.gz,parquet}":
+          description: Cell convex hulls, if requested
+          pattern: "*cell-hulls.{csv,csv.gz,parquet}"
+          ontologies: []
+      - gene_metadata:
           type: file
-          description: metagene rates
-          pattern: "*metagene-rates.{csv.gz,csv,parquet}"
-          optional: true
-          ontologies:
-            - edam: http://edamontology.org/format_3752 # CSV
-            - edam: http://edamontology.org/format_3989 # GZIP format
-  metagene_loadings:
-    - - meta:
-          type: map
-          description: Groovy Map containing sample information
-      - "*metagene-loadings.{csv,csv.gz,parquet}":
+          description: Gene metadata (`--output-gene-metadata`), if requested
+          pattern: "*gene-metadata.{csv,csv.gz,parquet}"
+          ontologies: []
+      - metagene_rates:
           type: file
-          description: metagene loadings
-          pattern: "*metagene-loadings.{csv.gz,csv,parquet}"
-          optional: true
-          ontologies:
-            - edam: http://edamontology.org/format_3752 # CSV
-            - edam: http://edamontology.org/format_3989 # GZIP format
-  cell_voxels:
-    - - meta:
-          type: map
-          description: Groovy Map containing sample information
-      - "*cell-voxels.{csv,csv.gz,parquet}":
+          description: Metagene rates (`--output-metagene-rates`), if requested
+          pattern: "*metagene-rates.{csv,csv.gz,parquet}"
+          ontologies: []
+      - metagene_loadings:
           type: file
-          description: table of each voxel in each cell
-          pattern: "*cell-voxels.{csv.gz,csv,parquet}"
-          optional: true
-          ontologies:
-            - edam: http://edamontology.org/format_3752 # CSV
-            - edam: http://edamontology.org/format_3989 # GZIP format
+          description: Metagene loadings (`--output-metagene-loadings`), if requested
+          pattern: "*metagene-loadings.{csv,csv.gz,parquet}"
+          ontologies: []
+      - cell_voxels:
+          type: file
+          description: Table of each voxel in each cell (`--output-voxel-counts`), if requested
+          pattern: "*cell-voxels.{csv,csv.gz,parquet}"
+          ontologies: []
+
+topics:
   versions:
-    - "versions.yml":
-        type: file
-        description: File containing software versions
-        pattern: "versions.yml"
-        ontologies:
-          - edam: http://edamontology.org/format_3750 # YAML
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "proseg":
+          type: string
+          description: The name of the tool
+      - "proseg --version | sed \"s/proseg //\"":
+          type: eval
+          description: The expression to obtain the version of the tool
 
 authors:
   - "@derrik-gratz"

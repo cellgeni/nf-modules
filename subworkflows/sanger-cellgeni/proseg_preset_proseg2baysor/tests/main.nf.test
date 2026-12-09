@@ -18,10 +18,10 @@ nextflow_workflow {
             workflow {
                 """
                 input[0] = channel.of([[id: 'test_run_proseg'], []])
-                input[1] = channel.of([
-                    [id: 'test_run_proseg'],
-                    file(params.modules_testdata_base_path + 'spatial_omics/xenium/homo_sapiens/transcripts.parquet', checkIfExists: true)
-                ])
+                input[1] = channel.of(record(
+                    meta: [id: 'test_run_proseg'],
+                    transcripts: file(params.modules_testdata_base_path + 'spatial_omics/xenium/homo_sapiens/transcripts.parquet', checkIfExists: true),
+                ))
                 """
             }
         }
@@ -45,10 +45,10 @@ nextflow_workflow {
             workflow {
                 """
                 input[0] = channel.of([[id: 'test_run_proseg'], []])
-                input[1] = channel.of([
-                    [id: 'test_run_proseg'],
-                    file(params.modules_testdata_base_path + 'spatial_omics/xenium/homo_sapiens/transcripts.parquet', checkIfExists: true)
-                ])
+                input[1] = channel.of(record(
+                    meta: [id: 'test_run_proseg'],
+                    transcripts: file(params.modules_testdata_base_path + 'spatial_omics/xenium/homo_sapiens/transcripts.parquet', checkIfExists: true),
+                ))
                 """
             }
         }
@@ -56,6 +56,34 @@ nextflow_workflow {
         then {
             assertAll(
                 { assert workflow.success },
+                { assert snapshot(workflow.out.coordinate_space, workflow.out.versions).match() }
+            )
+        }
+    }
+
+    test("proseg_preset_proseg2baysor - transcripts.parquet - prior segmentation - stub") {
+
+        options "-stub"
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of([[id: 'test_run_proseg'], []])
+                // the stub never reads the mask: any file checks that a segmentation is passed through
+                input[1] = channel.of(record(
+                    meta: [id: 'test_run_proseg'],
+                    transcripts: file(params.modules_testdata_base_path + 'spatial_omics/xenium/homo_sapiens/transcripts.parquet', checkIfExists: true),
+                    segmentation: file(params.modules_testdata_base_path + 'spatial_omics/xenium/homo_sapiens/spatial_gene_expression.csv', checkIfExists: true),
+                    segmentation_scale: 0.2125,
+                ))
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.trace.tasks().size() == 3 },
                 { assert snapshot(workflow.out.coordinate_space, workflow.out.versions).match() }
             )
         }

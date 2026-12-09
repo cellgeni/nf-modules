@@ -11,34 +11,43 @@ include { GEOJSON_FEATURECOLLECTION } from '../../../modules/sanger-cellgeni/geo
 workflow PROSEG_PRESET_PROSEG2BAYSOR {
     take:
     _ch_bundle_path // channel: [ val(meta), ["path-to-xenium-bundle"] ]
-    ch_transcripts_parquet // channel: [ val(meta), [ "transcripts.parquet" ] ]
+    ch_samples // channel: record(meta, transcripts, segmentation?, segmentation_scale?, segmentation_cellprobs?)
 
     main:
 
     ch_versions = channel.empty()
     ch_coordinate_space = channel.value("microns")
 
-    // run proseg with the xenium format
-    PROSEG(
-        ch_transcripts_parquet,
-        "xenium",
-        ["parquet", "csv", "mtx.gz"],
-    )
-    ch_versions = ch_versions.mix(PROSEG.out.versions)
+    // One record per sample: its transcripts (Xenium transcripts.parquet) and, optionally, the prior
+    // segmentation that goes with them: a label mask (uint32 .npy/.npy.gz, 0 = background, 1..N =
+    // cells, e.g. from Cellpose), its pixel size in microns (default 0.2125, the Xenium morphology
+    // image) and Cellpose cell probabilities. Samples without a segmentation use Xenium's own cells.
+    // The record goes to PROSEG as it is, with the Xenium preset and this subworkflow's output formats.
+    def ch_proseg_input = ch_samples.map { sample ->
+        sample + record(
+            preset: 'xenium',
+            transcript_metadata_fmt: 'parquet',
+            cell_metadata_fmt: 'csv',
+            expected_counts_fmt: 'mtx.gz',
+        )
+    }
+
+    // run proseg with the xenium format. PROSEG is a typed process: it takes and emits one record per
+    // sample, and reports its version to the 'versions' topic rather than to ch_versions.
+    PROSEG(ch_proseg_input)
+    ch_proseg_sd_zarr = PROSEG.out.map { proseg -> [proseg.meta, proseg.zarr] }
 
     // run proseg-to-baysor on the data generated with the proseg run
-    // PROSEG_TO_BAYSOR(PROSEG.out.transcript_metadata, PROSEG.out.cell_polygons)
-    PROSEG_TO_BAYSOR(PROSEG.out.sd_zarr)
+    PROSEG_TO_BAYSOR(ch_proseg_sd_zarr)
     ch_versions = ch_versions.mix(PROSEG_TO_BAYSOR.out.versions)
 
     GEOJSON_FEATURECOLLECTION(PROSEG_TO_BAYSOR.out.cell_polygons)
     ch_versions = ch_versions.mix(GEOJSON_FEATURECOLLECTION.out.versions)
-    ch_proseg_sd_zarr = PROSEG.out.sd_zarr
     ch_xr_polygons = GEOJSON_FEATURECOLLECTION.out.geojson
     ch_xr_metadata = PROSEG_TO_BAYSOR.out.transcript_metadata
 
     emit:
-    proseg_sd_zarr   = ch_proseg_sd_zarr // channel: [ val(meta), [ "cell-polygons.geojson.gz" ] ]
+    proseg_sd_zarr   = ch_proseg_sd_zarr // channel: [ val(meta), path("<meta.id>-output.zarr") ]
     xr_polygons      = ch_xr_polygons // channel: [ val(meta), [ "xr-cell-polygons.geojson" ] ]
     xr_metadata      = ch_xr_metadata // channel: [ [ "xr-transcript-metadata.csv" ] ]
     coordinate_space = ch_coordinate_space // channel: [ "microns" ]
