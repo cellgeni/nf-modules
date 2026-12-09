@@ -1,8 +1,8 @@
 process IMAGING_CELLPOSE {
     tag "${meta.id}"
 
-    label "medium_mem"
-    label "gpu_single"
+    label 'process_gpu'
+    label 'process_medium'
 
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
         ? "quay.io/cellgeni/tiled_cellpose:v4.1.1-cu12.9.1"
