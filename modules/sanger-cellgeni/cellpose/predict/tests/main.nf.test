@@ -1,0 +1,151 @@
+nextflow_process {
+
+    name "Test Process CELLPOSE_PREDICT"
+    script "../main.nf"
+    process "CELLPOSE_PREDICT"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_sangercellgeni"
+    tag "cellpose"
+    tag "cellpose/predict"
+
+    // The process emits one record per tile: process.out[0][0] is that record, as a map.
+    // Segmentations are not deterministic across GPUs, so they are checked by content, not md5.
+    // Cellpose logs the model it loads (">>>> loading model <path>") to the task's stderr.
+
+    test("mouse_heart - tiff - 200 - cpsam") {
+
+        when {
+            process {
+                """
+                input[0] = record(
+                    meta: [ id:'test' ],
+                    x_min: 0, y_min: 0, x_max: 200, y_max: 200,
+                    image: file(params.modules_testdata_base_path + 'imaging/tiff/mindagap.mouse_heart.wga.tiff', checkIfExists: true),
+                    cell_diameter: 20,
+                )
+                """
+            }
+        }
+
+        then {
+            def tile = process.out[0][0]
+            def stderr = path(tile.wkt).parent.parent.resolve(".command.err").text
+            assertAll(
+                { assert process.success },
+                { assert stderr.contains('>>>> loading model /opt/cellpose/models/cpsam') },
+                { assert path(tile.wkt).text.startsWith('MULTIPOLYGON') },
+                { assert tile.outlines != null },
+                { assert snapshot(
+                    tile.subMap(['meta', 'x_min', 'y_min', 'x_max', 'y_max', 'resolution_level', 'cell_diameter']),
+                    file(tile.wkt).name,
+                    file(tile.outlines).name,
+                    tile.plots.collect { file(it).name }.sort(),
+                ).match() }
+            )
+        }
+    }
+
+    test("mouse_heart - tiff - 200 - custom model") {
+
+        // a custom model: cpsam fine-tuned for one epoch on cellpose/train's test data
+        setup {
+            run("CELLPOSE_TRAIN") {
+                script "../../train/main.nf"
+                process {
+                    """
+                    input[0] = [
+                        [ id:'custom_model' ],
+                        files("${moduleDir}/../train/tests/data/train/*.tif", checkIfExists: true),
+                        [],
+                        [],
+                    ]
+                    """
+                }
+            }
+        }
+
+        when {
+            process {
+                """
+                input[0] = CELLPOSE_TRAIN.out.model.map { meta, model ->
+                    record(
+                        meta: [ id:'test' ],
+                        x_min: 0, y_min: 0, x_max: 200, y_max: 200,
+                        image: file(params.modules_testdata_base_path + 'imaging/tiff/mindagap.mouse_heart.wga.tiff', checkIfExists: true),
+                        cell_diameter: 20,
+                        custom_model: model,
+                    )
+                }
+                """
+            }
+        }
+
+        then {
+            def tile = process.out[0][0]
+            def stderr = path(tile.wkt).parent.parent.resolve(".command.err").text
+            assertAll(
+                { assert process.success },
+                { assert stderr.contains('>>>> loading model custom_model') },
+                { assert path(tile.wkt).exists() },
+                { assert snapshot(
+                    tile.subMap(['meta', 'x_min', 'y_min', 'x_max', 'y_max', 'resolution_level', 'cell_diameter']),
+                    file(tile.wkt).name,
+                ).match() }
+            )
+        }
+    }
+
+    test("mouse_heart - tiff - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = record(
+                    meta: [ id:'test' ],
+                    x_min: 0, y_min: 0, x_max: 100, y_max: 100,
+                    image: file(params.modules_testdata_base_path + 'imaging/tiff/mindagap.mouse_heart.wga.tiff', checkIfExists: true),
+                    cell_diameter: 20,
+                )
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+
+    test("mouse_heart - tiff - custom model - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = record(
+                    meta: [ id:'test' ],
+                    x_min: 0, y_min: 0, x_max: 100, y_max: 100,
+                    image: file(params.modules_testdata_base_path + 'imaging/tiff/mindagap.mouse_heart.wga.tiff', checkIfExists: true),
+                    cell_diameter: 20,
+                    // the stub never reads the model: any file checks that a custom_model is accepted
+                    custom_model: file("${moduleDir}/../train/tests/data/train/blobs_001.tif", checkIfExists: true),
+                )
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+}

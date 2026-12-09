@@ -30,11 +30,11 @@
                 ]
             }
         ],
+        "timestamp": "2025-03-19T09:25:50.356779643",
         "meta": {
             "nf-test": "0.9.2",
             "nextflow": "24.04.4"
-        },
-        "timestamp": "2025-03-19T09:25:50.356779643"
+        }
     },
     "nuclear - tif - cellpose": {
         "content": [
@@ -44,71 +44,32 @@
                         {
                             "id": "test"
                         },
-                        "test_merged.geojson:md5,0d1072acebefc19c48bbcdb17ac57d5f"
+                        "test_merged.geojson:md5,ceb4770dd3e3869b3bfca81720bf389d"
                     ]
                 ],
                 "1": [
-                    "versions.yml:md5,1d6e2b331dc05b3496a477c7e8adbeee",
-                    "versions.yml:md5,4ca6951145ae8e8a22f95081060586e9",
-                    "versions.yml:md5,7e24ffbd0425ebf6bf537e55ac367001"
+                    "versions.yml:md5,10ccdb628264d9fe4b5f2bee5724df74",
+                    "versions.yml:md5,de1693004067a9d791f27fa3775dc170"
                 ],
                 "geojson": [
                     [
                         {
                             "id": "test"
                         },
-                        "test_merged.geojson:md5,0d1072acebefc19c48bbcdb17ac57d5f"
+                        "test_merged.geojson:md5,ceb4770dd3e3869b3bfca81720bf389d"
                     ]
                 ],
                 "versions": [
-                    "versions.yml:md5,1d6e2b331dc05b3496a477c7e8adbeee",
-                    "versions.yml:md5,4ca6951145ae8e8a22f95081060586e9",
-                    "versions.yml:md5,7e24ffbd0425ebf6bf537e55ac367001"
+                    "versions.yml:md5,10ccdb628264d9fe4b5f2bee5724df74",
+                    "versions.yml:md5,de1693004067a9d791f27fa3775dc170"
                 ]
             }
         ],
+        "timestamp": "2026-12-09T18:37:19.444601856",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.04.4"
-        },
-        "timestamp": "2025-03-19T09:24:50.844367069"
-    },
-    "nuclear - tif - deepcell": {
-        "content": [
-            {
-                "0": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_merged.geojson:md5,a3f7237d662627863a30cff6128b989c"
-                    ]
-                ],
-                "1": [
-                    "versions.yml:md5,1d6e2b331dc05b3496a477c7e8adbeee",
-                    "versions.yml:md5,4ca6951145ae8e8a22f95081060586e9",
-                    "versions.yml:md5,e693a7e9c66cd7a37d9829cae2fc3648"
-                ],
-                "geojson": [
-                    [
-                        {
-                            "id": "test"
-                        },
-                        "test_merged.geojson:md5,a3f7237d662627863a30cff6128b989c"
-                    ]
-                ],
-                "versions": [
-                    "versions.yml:md5,1d6e2b331dc05b3496a477c7e8adbeee",
-                    "versions.yml:md5,4ca6951145ae8e8a22f95081060586e9",
-                    "versions.yml:md5,e693a7e9c66cd7a37d9829cae2fc3648"
-                ]
-            }
-        ],
-        "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.04.4"
-        },
-        "timestamp": "2025-03-19T09:27:14.541410552"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
     "nuclear - tif - stardist": {
         "content": [
@@ -141,10 +102,10 @@
                 ]
             }
         ],
+        "timestamp": "2025-03-19T09:25:19.772074638",
         "meta": {
             "nf-test": "0.9.2",
             "nextflow": "24.04.4"
-        },
-        "timestamp": "2025-03-19T09:25:19.772074638"
+        }
     }
 }

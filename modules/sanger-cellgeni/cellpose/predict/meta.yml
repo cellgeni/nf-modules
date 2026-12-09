@@ -1,0 +1,137 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: "cellpose_predict"
+description: |
+  Segment one XY tile of an image with Cellpose, by default with the built-in Cellpose-SAM `cpsam`
+  model or with a custom trained model (e.g. from cellpose/train), and write the cell outlines as
+  WKT in whole-image coordinates. 2D only.
+  This is a typed process (`nextflow.enable.types`, Nextflow >= 26.04): it takes one `CellposeTile`
+  record and emits one record per tile, e.g.
+  `record(meta: [id:'test'], x_min: 0, y_min: 0, x_max: 500, y_max: 500, image: file('img.tif'), cell_diameter: 20, custom_model: file('my_model'), resolution_level: 0)`.
+  Record fields are given by name; `custom_model` and `resolution_level` may be left out or null.
+  Other options go in `ext.args`: `--channels`, `--zs` (one Z plane, e.g. `--zs "[2]"`) and
+  CellposeModel.eval() arguments such as `--flow_threshold 0.6`.
+keywords:
+  - cellpose
+  - cpsam
+  - segmentation
+  - instance segmentation
+  - deep learning
+  - imaging
+tools:
+  - "cellpose":
+      description: "A generalist algorithm for cell and nucleus segmentation"
+      homepage: "https://www.cellpose.org/"
+      documentation: "https://cellpose.readthedocs.io/en/latest/"
+      tool_dev_url: "https://github.com/MouseLand/cellpose"
+      doi: "10.1038/s41592-020-01018-x"
+      licence:
+        - "BSD-3-Clause"
+      identifier: "biotools:cellpose"
+
+input:
+  # one CellposeTile record
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - x_min:
+        type: integer
+        description: Left edge of the tile, in pixels
+    - y_min:
+        type: integer
+        description: Top edge of the tile, in pixels
+    - x_max:
+        type: integer
+        description: Right edge of the tile, in pixels
+    - y_max:
+        type: integer
+        description: Bottom edge of the tile, in pixels
+    - image:
+        type: file
+        description: The image to segment
+        pattern: "*.{tif,tiff,ome.tif,ome.tiff}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3591" # TIFF
+    - cell_diameter:
+        type: integer
+        description: Expected cell diameter, in pixels
+    - custom_model:
+        type: file
+        description: |
+          Optional. A trained Cellpose (v4) model file, e.g. the `model` output of cellpose/train,
+          used in place of the built-in `cpsam` model. Leave out or set to null to use `cpsam`.
+        pattern: "*"
+        ontologies: []
+    - resolution_level:
+        type: integer
+        description: |
+          Optional, default 0 (full resolution). The pyramid level of the image to read. The tile
+          coordinates, and the output WKT, are in that level's pixels. Ignored for images
+          without a pyramid.
+
+output:
+  # The process has one, unnamed, output (`CELLPOSE_PREDICT.out`; `process.out[0]` in nf-test):
+  # a channel of records, one per tile. Its elements are the record's fields, accessed by name
+  # (e.g. `tile.wkt`), not by position.
+  segmentation:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - x_min:
+          type: integer
+          description: Left edge of the tile, from the input
+      - y_min:
+          type: integer
+          description: Top edge of the tile, from the input
+      - x_max:
+          type: integer
+          description: Right edge of the tile, from the input
+      - y_max:
+          type: integer
+          description: Bottom edge of the tile, from the input
+      - resolution_level:
+          type: integer
+          description: Pyramid level read, from the input (0 when not given)
+      - cell_diameter:
+          type: integer
+          description: Cell diameter used, from the input
+      - wkt:
+          type: file
+          description: |
+            The tile's cell outlines as a WKT MULTIPOLYGON in whole-image coordinates (at
+            `resolution_level`), one valid polygon per cell; empty when no cell is found.
+          pattern: "*_cp_outlines.wkt"
+          ontologies: []
+      - outlines:
+          type: file
+          description: Cellpose's outlines file (tile coordinates); null when no cell is found
+          pattern: "*_cp_outlines.txt"
+          ontologies:
+            - edam: "http://edamontology.org/format_2330" # Textual format
+      - plots:
+          type: file
+          description: Cellpose's mask and outline PNGs; empty when no cell is found
+          pattern: "*.png"
+          ontologies:
+            - edam: "http://edamontology.org/format_3603" # PNG
+
+topics:
+  versions:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "cellpose":
+          type: string
+          description: The name of the tool
+      - "python -c \"from importlib.metadata import version; print(version('cellpose'))\"":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+authors:
+  - "@BioinfoTongLI"
+maintainers:
+  - "@BioinfoTongLI"
