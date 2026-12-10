@@ -1,4 +1,4 @@
-name: "proseg_preset_proseg2baysor"
+name: "proseg_proseg2baysor"
 description: |
   Run proseg with the Xenium preset on a transcripts parquet, optionally starting from a prior cell
   segmentation (e.g. from Cellpose), convert the resulting

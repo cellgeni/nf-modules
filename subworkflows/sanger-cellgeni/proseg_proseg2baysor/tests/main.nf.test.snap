@@ -1,0 +1,34 @@
+{
+    "proseg_proseg2baysor - transcripts.parquet - stub": {
+        "content": [
+            [
+                "microns"
+            ],
+            [
+                "versions.yml:md5,9541f7253af11ff3c47dcd9c003a31e4",
+                "convert_geojson_featurecollection.py\t1.1.0"
+            ]
+        ],
+        "timestamp": "2026-12-10T00:43:52.100824799",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "proseg_proseg2baysor - transcripts.parquet - prior segmentation - stub": {
+        "content": [
+            [
+                "microns"
+            ],
+            [
+                "versions.yml:md5,9541f7253af11ff3c47dcd9c003a31e4",
+                "convert_geojson_featurecollection.py\t1.1.0"
+            ]
+        ],
+        "timestamp": "2026-12-10T00:43:58.915180612",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

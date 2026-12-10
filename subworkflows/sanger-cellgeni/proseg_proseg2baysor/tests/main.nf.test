@@ -1,18 +1,18 @@
 nextflow_workflow {
 
-    name "Test Subworkflow PROSEG_PRESET_PROSEG2BAYSOR"
+    name "Test Subworkflow PROSEG_PROSEG2BAYSOR"
     config "./nextflow.config"
     script "../main.nf"
-    workflow "PROSEG_PRESET_PROSEG2BAYSOR"
+    workflow "PROSEG_PROSEG2BAYSOR"
 
     tag "subworkflows"
     tag "subworkflows_sanger-cellgeni"
-    tag "subworkflows/proseg_preset_proseg2baysor"
+    tag "subworkflows/proseg_proseg2baysor"
     tag "proseg/proseg"
     tag "proseg/prosegtobaysor"
     tag "geojson/featurecollection"
 
-    test("proseg_preset_proseg2baysor - transcripts.parquet") {
+    test("proseg_proseg2baysor - transcripts.parquet") {
 
         when {
             workflow {
@@ -37,7 +37,7 @@ nextflow_workflow {
         }
     }
 
-    test("proseg_preset_proseg2baysor - transcripts.parquet - stub") {
+    test("proseg_proseg2baysor - transcripts.parquet - stub") {
 
         options "-stub"
 
@@ -61,7 +61,7 @@ nextflow_workflow {
         }
     }
 
-    test("proseg_preset_proseg2baysor - transcripts.parquet - prior segmentation - stub") {
+    test("proseg_proseg2baysor - transcripts.parquet - prior segmentation - stub") {
 
         options "-stub"
 
