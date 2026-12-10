@@ -1,6 +1,6 @@
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "proseg_to_baysor"
+name: "proseg_prosegtobaysor"
 description: Convert proseg outputs to baysor format for import to Xenium explorer
 keywords:
   - segmentation

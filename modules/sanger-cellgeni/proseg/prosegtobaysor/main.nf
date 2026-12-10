@@ -1,4 +1,4 @@
-process PROSEG_TO_BAYSOR {
+process PROSEG_PROSEGTOBAYSOR {
     tag "${meta.id}"
     label 'process_low'
 

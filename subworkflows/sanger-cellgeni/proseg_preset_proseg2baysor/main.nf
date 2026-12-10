@@ -4,8 +4,8 @@
 // Runs proseg for the xenium format and proseg2baysor to generate cell ploygons
 //
 
-include { PROSEG                    } from '../../../modules/sanger-cellgeni/proseg/proseg/main'
-include { PROSEG_TO_BAYSOR          } from '../../../modules/sanger-cellgeni/proseg/proseg_to_baysor/main'
+include { PROSEG_PROSEG             } from '../../../modules/sanger-cellgeni/proseg/proseg/main'
+include { PROSEG_PROSEGTOBAYSOR     } from '../../../modules/sanger-cellgeni/proseg/prosegtobaysor/main'
 include { GEOJSON_FEATURECOLLECTION } from '../../../modules/sanger-cellgeni/geojson/featurecollection/main'
 
 workflow PROSEG_PRESET_PROSEG2BAYSOR {
@@ -22,7 +22,7 @@ workflow PROSEG_PRESET_PROSEG2BAYSOR {
     // segmentation that goes with them: a label mask (uint32 .npy/.npy.gz, 0 = background, 1..N =
     // cells, e.g. from Cellpose), its pixel size in microns (default 0.2125, the Xenium morphology
     // image) and Cellpose cell probabilities. Samples without a segmentation use Xenium's own cells.
-    // The record goes to PROSEG as it is, with the Xenium preset and this subworkflow's output formats.
+    // The record goes to PROSEG_PROSEG as it is, with the Xenium preset and this subworkflow's output formats.
     def ch_proseg_input = ch_samples.map { sample ->
         sample + record(
             preset: 'xenium',
@@ -32,19 +32,19 @@ workflow PROSEG_PRESET_PROSEG2BAYSOR {
         )
     }
 
-    // run proseg with the xenium format. PROSEG is a typed process: it takes and emits one record per
+    // run proseg with the xenium format. PROSEG_PROSEG is a typed process: it takes and emits one record per
     // sample, and reports its version to the 'versions' topic rather than to ch_versions.
-    PROSEG(ch_proseg_input)
-    ch_proseg_sd_zarr = PROSEG.out.map { proseg -> [proseg.meta, proseg.zarr] }
+    PROSEG_PROSEG(ch_proseg_input)
+    ch_proseg_sd_zarr = PROSEG_PROSEG.out.map { proseg -> [proseg.meta, proseg.zarr] }
 
     // run proseg-to-baysor on the data generated with the proseg run
-    PROSEG_TO_BAYSOR(ch_proseg_sd_zarr)
-    ch_versions = ch_versions.mix(PROSEG_TO_BAYSOR.out.versions)
+    PROSEG_PROSEGTOBAYSOR(ch_proseg_sd_zarr)
+    ch_versions = ch_versions.mix(PROSEG_PROSEGTOBAYSOR.out.versions)
 
-    GEOJSON_FEATURECOLLECTION(PROSEG_TO_BAYSOR.out.cell_polygons)
+    GEOJSON_FEATURECOLLECTION(PROSEG_PROSEGTOBAYSOR.out.cell_polygons)
     ch_versions = ch_versions.mix(GEOJSON_FEATURECOLLECTION.out.versions)
     ch_xr_polygons = GEOJSON_FEATURECOLLECTION.out.geojson
-    ch_xr_metadata = PROSEG_TO_BAYSOR.out.transcript_metadata
+    ch_xr_metadata = PROSEG_PROSEGTOBAYSOR.out.transcript_metadata
 
     emit:
     proseg_sd_zarr   = ch_proseg_sd_zarr // channel: [ val(meta), path("<meta.id>-output.zarr") ]

@@ -1,27 +1,26 @@
 nextflow_process {
 
-    name "Test Process PROSEG_TO_BAYSOR"
+    name "Test Process PROSEG_PROSEGTOBAYSOR"
     config "./nextflow.config"
     script "../main.nf"
-    process "PROSEG_TO_BAYSOR"
+    process "PROSEG_PROSEGTOBAYSOR"
 
     tag "modules"
     tag "modules_sanger_cellgeni"
     tag "proseg"
     tag "proseg/proseg"
-    tag "proseg/proseg_to_baysor"
+    tag "proseg/prosegtobaysor"
 
     setup {
-        run("PROSEG") {
+        run("PROSEG_PROSEG") {
             script "../../proseg/main.nf"
             process {
                 """
-                input[0] = [
-                    [id: "test_run_proseg"],
-                    file(params.modules_testdata_base_path + "spatial_omics/xenium/homo_sapiens/spatial_gene_expression.csv", checkIfExists: true)
-                ]
-                input[1] = 'xenium'
-                input[2] = ['csv.gz', 'csv.gz', 'csv.gz']
+                input[0] = record(
+                    meta: [id: "test_run_proseg"],
+                    transcripts: file(params.modules_testdata_base_path + "spatial_omics/xenium/homo_sapiens/spatial_gene_expression.csv", checkIfExists: true),
+                    preset: 'xenium',
+                )
                 """
             }
         }
@@ -32,7 +31,7 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = PROSEG.out.sd_zarr
+                input[0] = PROSEG_PROSEG.out.map { proseg -> [proseg.meta, proseg.zarr] }
                 """
             }
         }
@@ -59,7 +58,7 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = PROSEG.out.sd_zarr
+                input[0] = PROSEG_PROSEG.out.map { proseg -> [proseg.meta, proseg.zarr] }
                 """
             }
         }

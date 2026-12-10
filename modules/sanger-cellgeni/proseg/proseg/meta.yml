@@ -1,6 +1,6 @@
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "proseg"
+name: "proseg_proseg"
 description: |
   Proseg (probabilistic segmentation) is a cell segmentation method for in situ spatial
   transcriptomics. It can start from an existing cell segmentation (e.g. from Cellpose), given as a
@@ -79,7 +79,7 @@ input:
         enum: ["csv", "csv.gz", "parquet", "mtx.gz"]
 
 output:
-  # The process has one, unnamed, output (`PROSEG.out`; `process.out[0]` in nf-test): a channel of
+  # The process has one, unnamed, output (`PROSEG_PROSEG.out`; `process.out[0]` in nf-test): a channel of
   # records, one per sample. Its elements are the record's fields, accessed by name (e.g.
   # `proseg.zarr`), not by position. The last seven fields hold extra outputs requested in ext.args
   # and named with the module's prefix (e.g. `--output-rates <meta.id>-output-rates.csv.gz`); they
