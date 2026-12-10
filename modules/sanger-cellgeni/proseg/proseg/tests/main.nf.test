@@ -1,9 +1,9 @@
 nextflow_process {
 
-    name "Test Process PROSEG"
+    name "Test Process PROSEG_PROSEG"
     config "./nextflow.config"
     script "../main.nf"
-    process "PROSEG"
+    process "PROSEG_PROSEG"
 
     tag "modules"
     tag "modules_sanger_cellgeni"

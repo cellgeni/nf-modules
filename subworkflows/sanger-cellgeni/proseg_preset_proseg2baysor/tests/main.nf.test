@@ -9,7 +9,7 @@ nextflow_workflow {
     tag "subworkflows_sanger-cellgeni"
     tag "subworkflows/proseg_preset_proseg2baysor"
     tag "proseg/proseg"
-    tag "proseg/proseg_to_baysor"
+    tag "proseg/prosegtobaysor"
     tag "geojson/featurecollection"
 
     test("proseg_preset_proseg2baysor - transcripts.parquet") {

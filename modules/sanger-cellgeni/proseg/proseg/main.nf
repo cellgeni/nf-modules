@@ -24,7 +24,7 @@ record ProsegInput {
     expected_counts_fmt: String?
 }
 
-process PROSEG {
+process PROSEG_PROSEG {
     tag "${sample.meta.id}"
 
     conda "${moduleDir}/environment.yml"
@@ -71,17 +71,17 @@ process PROSEG {
     if (sample.segmentation) {
         def has_transform = args.contains('--cellpose-x-transform')
         if (sample.segmentation_scale != null && has_transform) {
-            error("PROSEG (${sample.meta.id}): give either segmentation_scale or --cellpose-x/y-transform in ext.args, not both")
+            error("PROSEG_PROSEG (${sample.meta.id}): give either segmentation_scale or --cellpose-x/y-transform in ext.args, not both")
         }
         if (sample.segmentation_scale == null && !has_transform && sample.preset != 'xenium') {
-            error("PROSEG (${sample.meta.id}): a segmentation needs segmentation_scale (microns per mask pixel), or --cellpose-x/y-transform in ext.args")
+            error("PROSEG_PROSEG (${sample.meta.id}): a segmentation needs segmentation_scale (microns per mask pixel), or --cellpose-x/y-transform in ext.args")
         }
         segmentation = "--cellpose-masks ${sample.segmentation}"
         segmentation += sample.segmentation_cellprobs ? " --cellpose-cellprobs ${sample.segmentation_cellprobs}" : ''
         segmentation += sample.segmentation_scale != null ? " --cellpose-scale ${sample.segmentation_scale}" : ''
     }
     else if (sample.segmentation_cellprobs) {
-        error("PROSEG (${sample.meta.id}): segmentation_cellprobs needs a segmentation")
+        error("PROSEG_PROSEG (${sample.meta.id}): segmentation_cellprobs needs a segmentation")
     }
     """
     proseg \\

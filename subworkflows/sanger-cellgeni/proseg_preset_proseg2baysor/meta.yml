@@ -13,7 +13,7 @@ keywords:
   - proseg
 components:
   - proseg/proseg
-  - proseg/proseg_to_baysor
+  - proseg/prosegtobaysor
   - geojson/featurecollection
 input:
   - _ch_bundle_path:
@@ -55,7 +55,7 @@ output:
   - versions:
       type: file
       description: |
-        Software versions of proseg/proseg_to_baysor and geojson/featurecollection.
+        Software versions of proseg/prosegtobaysor and geojson/featurecollection.
         proseg/proseg reports its version to the `versions` topic instead.
       pattern: "versions.yml"
 authors:

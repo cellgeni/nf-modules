@@ -2,10 +2,10 @@
     "proseg-to-baysor - stub": {
         "content": [
             [
-                "versions.yml:md5,db097bf369278ba55d196759aa4948b8"
+                "versions.yml:md5,7ffe2058a3b5547534e6cb0fda4467ba"
             ]
         ],
-        "timestamp": "2026-10-09T18:38:34.889929317",
+        "timestamp": "2026-12-10T00:10:29.670025514",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
@@ -14,10 +14,10 @@
     "proseg-to-baysor - transcripts.csv": {
         "content": [
             [
-                "versions.yml:md5,9ac197173023cd191665ae4f4ddead9f"
+                "versions.yml:md5,6c4d86886a51078c5beeba8860caf462"
             ],
             {
-                "PROSEG_TO_BAYSOR": {
+                "PROSEG_PROSEGTOBAYSOR": {
                     "proseg": "3.2.0"
                 }
             },
@@ -25,7 +25,7 @@
             "transcript metadata header: transcript_id,cell,is_noise,x,y,z,qv",
             "cell_polygons - minimum file size > 5kb: true"
         ],
-        "timestamp": "2026-10-09T18:38:29.151140941",
+        "timestamp": "2026-12-10T00:10:23.170308203",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.04.0"
