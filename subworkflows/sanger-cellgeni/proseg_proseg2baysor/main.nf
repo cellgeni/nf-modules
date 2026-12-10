@@ -8,7 +8,7 @@ include { PROSEG_PROSEG             } from '../../../modules/sanger-cellgeni/pro
 include { PROSEG_PROSEGTOBAYSOR     } from '../../../modules/sanger-cellgeni/proseg/prosegtobaysor/main'
 include { GEOJSON_FEATURECOLLECTION } from '../../../modules/sanger-cellgeni/geojson/featurecollection/main'
 
-workflow PROSEG_PRESET_PROSEG2BAYSOR {
+workflow PROSEG_PROSEG2BAYSOR {
     take:
     _ch_bundle_path // channel: [ val(meta), ["path-to-xenium-bundle"] ]
     ch_samples // channel: record(meta, transcripts, segmentation?, segmentation_scale?, segmentation_cellprobs?)
