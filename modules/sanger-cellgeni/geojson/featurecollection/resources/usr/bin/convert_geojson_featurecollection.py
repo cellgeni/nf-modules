@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 
 def parse_args() -> argparse.Namespace:
@@ -59,6 +59,20 @@ def normalize_feature(feature: dict, from_properties_id: bool, keep_missing_id: 
     return out
 
 
+def geometry_id(geometry: object, idx: int) -> str:
+    """Feature id for a bare geometry.
+
+    Baysor-style GeometryCollections (Baysor legacy format, proseg-to-baysor) carry the
+    cell ID in a "cell" field on each geometry. That ID must be preserved, as it is what
+    links the polygons to the `cell` column of the transcript-assignment CSV when importing
+    with `xeniumranger import-segmentation --transcript-assignment/--viz-polygons`.
+    Fall back to the positional index otherwise.
+    """
+    if isinstance(geometry, dict) and geometry.get("cell") is not None:
+        return str(geometry["cell"])
+    return str(idx)
+
+
 def coerce_to_feature_list(payload: object) -> list[dict]:
     if isinstance(payload, dict):
         payload_type = payload.get("type")
@@ -66,15 +80,9 @@ def coerce_to_feature_list(payload: object) -> list[dict]:
         if payload_type == "FeatureCollection" and isinstance(payload.get("features"), list):
             return payload["features"]
 
-        if payload_type == "GeometryCollection" and isinstance(payload.get("geometries"), list):
-            return [
-                {"type": "Feature", "id": str(idx), "geometry": geometry}
-                for idx, geometry in enumerate(payload["geometries"])
-            ]
-
         if isinstance(payload.get("geometries"), list):
             return [
-                {"type": "Feature", "id": str(idx), "geometry": geometry}
+                {"type": "Feature", "id": geometry_id(geometry, idx), "geometry": geometry}
                 for idx, geometry in enumerate(payload["geometries"])
             ]
 
