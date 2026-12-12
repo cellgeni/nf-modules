@@ -3,6 +3,7 @@ import argparse
 import json
 import logging
 import warnings
+from pathlib import Path
 
 import numpy as np
 import scanpy as sc
@@ -26,9 +27,13 @@ LOGGER = logging.getLogger("segtraq_qc")
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Run one or more SegTraQ QC metric groups directly from a Xenium bundle."
+        description="Run one or more SegTraQ QC metric groups directly from a Xenium bundle or a SpatialData zarr."
     )
-    parser.add_argument("--xenium_dir", required=True)
+    parser.add_argument(
+        "--xenium_dir",
+        required=True,
+        help="Xenium bundle directory, or a SpatialData .zarr laid out like spatialdata-io's Xenium reader.",
+    )
     parser.add_argument("--prefix", required=True)
     parser.add_argument(
         "--metrics",
@@ -73,7 +78,7 @@ def parse_args():
     parser.add_argument("--n_pcs", type=int, default=50)
     parser.add_argument("--n_neighbors", type=int, default=15)
     parser.add_argument("--z_quantile", type=float, default=0.30)
-    parser.add_argument("--version", action="version", version="segtraq_qc.py 0.1.0")
+    parser.add_argument("--version", action="version", version="segtraq_qc.py 0.2.0")
     return parser.parse_args()
 
 
@@ -123,15 +128,41 @@ def _fix_shapes_index(sdata, shapes_key, cell_id_key):
         sdata.shapes[shapes_key] = shape
 
 
+def _is_spatialdata_zarr(path):
+    path = Path(path)
+    return (path / "zarr.json").exists() or (path / ".zgroup").exists()
+
+
+def _read_sdata(path):
+    if _is_spatialdata_zarr(path):
+        import spatialdata
+
+        LOGGER.info("reading SpatialData zarr from %s", path)
+        return spatialdata.read_zarr(path)
+    LOGGER.info("reading Xenium bundle from %s", path)
+    return spatialdata_io.xenium(
+        path,
+        cells_as_circles=False,
+        cells_labels=False,
+        nucleus_labels=False,
+        morphology_mip=False,
+    )
+
+
 def _build_segtraq(sdata, args):
     nsk = _none_or_str(args.nucleus_shapes_key)
     _fix_shapes_index(sdata, args.shapes_key, args.shapes_cell_id_key)
     if nsk:
         _fix_shapes_index(sdata, nsk, args.nucleus_shapes_cell_id_key)
 
+    images_key = _none_or_str(args.images_key)
+    if images_key is not None and images_key not in sdata.images:
+        LOGGER.warning("image '%s' not found; running without an image", images_key)
+        images_key = None
+
     return segtraq.SegTraQ(
         sdata,
-        images_key=_none_or_str(args.images_key),
+        images_key=images_key,
         tables_key=args.table_key,
         tables_cell_id_key=args.tables_cell_id_key,
         tables_area_key=_none_or_str(args.tables_area_key),
@@ -302,15 +333,8 @@ def main():
         raise SystemExit("No SegTraQ metric groups selected.")
 
     LOGGER.info("selected SegTraQ metric group(s): %s", ", ".join(metrics))
-    LOGGER.info("reading Xenium bundle from %s", args.xenium_dir)
-    sdata = spatialdata_io.xenium(
-        args.xenium_dir,
-        cells_as_circles=False,
-        cells_labels=False,
-        nucleus_labels=False,
-        morphology_mip=False,
-    )
-    LOGGER.info("finished reading Xenium bundle")
+    sdata = _read_sdata(args.xenium_dir)
+    LOGGER.info("finished reading input")
 
     LOGGER.info("building SegTraQ object")
     st = _build_segtraq(sdata, args)

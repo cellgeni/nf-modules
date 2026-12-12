@@ -1,8 +1,9 @@
 name: "segtraq_qc"
 description: |
-  Compute one or more SegTraQ QC metric groups directly from a 10x Xenium bundle.
-  The module reads the bundle once with spatialdata_io.xenium and can run baseline,
-  clustering stability, region similarity, and volume similarity metrics.
+  Compute one or more SegTraQ QC metric groups directly from a 10x Xenium bundle or a
+  SpatialData zarr. The module reads its input once (a bundle with spatialdata_io.xenium,
+  a zarr with spatialdata.read_zarr) and can run baseline, clustering stability, region
+  similarity, and volume similarity metrics.
 keywords:
   - spatial_transcriptomics
   - quality_control
@@ -34,7 +35,9 @@ input:
     - xenium_dir:
         type: directory
         description: |
-          Xenium output bundle directory.
+          Xenium output bundle directory, or a SpatialData .zarr laid out like
+          spatialdata-io's Xenium reader (cell_boundaries, transcripts, table). If the
+          image given by --images_key is missing, metrics run without an image.
     - metrics:
         type: string
         description: |

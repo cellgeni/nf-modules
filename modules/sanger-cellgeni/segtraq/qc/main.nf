@@ -30,7 +30,7 @@ process SEGTRAQ_QC {
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        segtraq: \$(uv pip show segtraq | grep "^Version" | sed 's/Version: //')
+        segtraq: \$(python3 -c "import importlib.metadata as m; print(m.version('segtraq'))")
         segtraq_qc: \$(python3 ${moduleDir}/resources/usr/bin/segtraq_qc.py --version)
     END_VERSIONS
     """
